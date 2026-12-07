@@ -145,8 +145,8 @@ in
     mobile.boot.stage-1 = {
       compression = "xz";
 
-      # Overridden by the flake with a cross-compiled kernel.  Keeping this as
-      # the default makes the device usable from plain `nix-build` too.
+      # Overridden by the flake with the kernel built for this system.  Keeping
+      # this as the default makes the device usable from plain `nix-build` too.
       kernel.package = lib.mkDefault (pkgs.callPackage ./kernel { });
 
       # The NT36672 touchscreen driver is built into the kernel, so there is

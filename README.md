@@ -6,7 +6,7 @@ Mobile NixOS configuration for the Xiaomi POCO X3 Pro (vayu).
 
 | Path | Purpose |
 |---|---|
-| `flake.nix` | inputs, cross-compiled kernel, system and image outputs |
+| `flake.nix` | inputs, native kernel, system and image outputs |
 | `configuration.nix` | imports the modules below |
 | `modules/users.nix` | login user, zsh, aliases, sudo |
 | `modules/network.nix` | hostname, NetworkManager, SSH, Tailscale |
@@ -19,6 +19,8 @@ Mobile NixOS configuration for the Xiaomi POCO X3 Pro (vayu).
 | `secrets/` | encrypted secrets |
 
 ## Build
+
+Everything is built natively on the device (aarch64):
 
 ```sh
 nix build .#boot      # boot.img
@@ -36,10 +38,10 @@ fastboot flash userdata system.img
 ## Deploy
 
 ```sh
-nix build .#nixosConfigurations.xiaomi-vayu.config.system.build.toplevel
-nix copy --to ssh://terry <toplevel>
-ssh terry sudo nix-env -p /nix/var/nix/profiles/system --set <toplevel>
-ssh terry sudo systemctl reboot
+sudo nixos-rebuild boot --flake /etc/nixos#xiaomi-vayu
+sudo cp -L "$(nix build --no-link --print-out-paths .#boot)" \
+  /var/lib/boot-image/boot.img          # boot-image-sync flashes it
+sudo systemctl reboot
 ```
 
 Wi-Fi comes up through the modem DSP: `tqftpserv` and `rmtfs` serve the
