@@ -21,9 +21,6 @@ mobile-nixos.kernel-builder {
 
   # Taken from pmaports' linux-postmarketos-qcom-sm8150 aport.
   patches = [
-    # Cepheus (Mi 9) only; the vayu DTS already enables UFS.  Kept for parity
-    # with the known-good image.
-    ./0001-enable-ufs.patch
     ./0002-libbpf-Fix-UAF-in-strset__add_str.patch
     ./0003-xiaomi-vayu-fix-otg.patch
     # Keep the Type-C data role host-only.  With a powered Ethernet adapter,
@@ -42,10 +39,6 @@ mobile-nixos.kernel-builder {
     # Keep the USB host role in that case; the port can sink power and still
     # be the data host.
     ./0007-tcpm-dfp-sink-keep-host.patch
-    # ath10k_snoc wants five WCN3990 supplies.  vayu only lists four, so the
-    # second 3.3 V antenna rail was left as a dummy regulator.  Use the same
-    # PM8150L LDO10 rail as the other sm8150 boards.
-    ./0010-vayu-wifi-ch1-supply.patch
     # The WCN3990 firmware advertises 80+80 MHz and 160 MHz SGI, but the
     # part is 80 MHz only.  Some APs reject the 5 GHz association with
     # status 18 (denied rates) when those capabilities are present.
