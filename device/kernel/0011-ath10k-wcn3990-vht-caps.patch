@@ -1,0 +1,17 @@
+--- a/drivers/net/wireless/ath/ath10k/mac.c
++++ b/drivers/net/wireless/ath/ath10k/mac.c
+@@ -4901,6 +4901,14 @@
+ 	vht_cap.vht_supported = 1;
+ 	vht_cap.cap = ar->vht_cap_info;
+ 
++	/* The firmware reports 80+80 MHz and 160 MHz SGI support on WCN3990,
++	 * which is an 80 MHz part.  Some APs reject the association (status
++	 * 18, denied rates) when those bits are set.
++	 */
++	if (ar->hw_rev == ATH10K_HW_WCN3990)
++		vht_cap.cap &= ~(IEEE80211_VHT_CAP_SUPP_CHAN_WIDTH_MASK |
++				 IEEE80211_VHT_CAP_SHORT_GI_160);
++
+ 	if (ar->vht_cap_info & (IEEE80211_VHT_CAP_SU_BEAMFORMEE_CAPABLE |
+ 				IEEE80211_VHT_CAP_MU_BEAMFORMEE_CAPABLE)) {
+ 		val = ath10k_mac_get_vht_cap_bf_sts(ar);

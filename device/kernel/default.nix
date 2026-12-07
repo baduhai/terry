@@ -46,6 +46,10 @@ mobile-nixos.kernel-builder {
     # second 3.3 V antenna rail was left as a dummy regulator.  Use the same
     # PM8150L LDO10 rail as the other sm8150 boards.
     ./0010-vayu-wifi-ch1-supply.patch
+    # The WCN3990 firmware advertises 80+80 MHz and 160 MHz SGI, but the
+    # part is 80 MHz only.  Some APs reject the 5 GHz association with
+    # status 18 (denied rates) when those capabilities are present.
+    ./0011-ath10k-wcn3990-vht-caps.patch
   ];
 
   # `systemBuild-structuredConfig` (which applies the Mobile NixOS kernel

@@ -14,10 +14,9 @@
 
   outputs = { self, mobile-nixos, nixpkgs, agenix, hermes-agent, llm-agents }:
     let
-      system = "x86_64-linux";
+      system = "aarch64-linux";
 
-      pkgsBuild = import (mobile-nixos + "/pkgs.nix") { system = "x86_64-linux"; };
-      pkgsTarget = import (mobile-nixos + "/pkgs.nix") { system = "aarch64-linux"; };
+      pkgs = import (mobile-nixos + "/pkgs.nix") { inherit system; };
 
       device = ./device;
 
@@ -28,27 +27,24 @@
         {
           nixpkgs.overlays = [
             (final: prev: {
-              agenix = agenix.packages.${pkgsTarget.system}.default;
+              agenix = agenix.packages.${pkgs.system}.default;
             })
           ];
-          services.hermes-agent.package = llm-agents.packages.${pkgsTarget.system}.hermes-agent;
+          services.hermes-agent.package = llm-agents.packages.${pkgs.system}.hermes-agent;
           _module.args.inputs = { inherit nixpkgs; };
         }
       ];
 
       evalWith = configuration:
         import (mobile-nixos + "/lib/eval-with-configuration.nix") {
-          inherit device;
-          pkgs = pkgsTarget;
-          inherit configuration;
+          inherit device pkgs configuration;
         };
 
       prelim = evalWith baseModules;
       structuredConfig = prelim.config.mobile.kernel.structuredConfig;
 
-      # The kernel is cross-compiled on the host; qemu would be far slower.
-      crossPkgs = ((pkgsBuild.extend (import (mobile-nixos + "/overlay/overlay.nix")))
-        .pkgsCross.aarch64-multiplatform).extend (final: prev: {
+      kernelPkgs = (pkgs.extend (import (mobile-nixos + "/overlay/overlay.nix")))
+        .extend (final: prev: {
           systemBuild-structuredConfig = version:
             let
               helpers = final.lib.kernel // (final.lib.kernel.whenHelpers version);
@@ -56,7 +52,7 @@
             final.lib.mkMerge (map (fn: fn helpers) structuredConfig);
         });
 
-      kernel = crossPkgs.callPackage ./device/kernel { };
+      kernel = kernelPkgs.callPackage ./device/kernel { };
 
       cfg = evalWith (baseModules ++ [
         { mobile.boot.stage-1.kernel.package = kernel; }
@@ -72,6 +68,6 @@
         default = cfg.config.mobile.outputs.android.android-fastboot-images;
       };
 
-      formatter.${system} = pkgsBuild.nixfmt-rfc-style;
+      formatter.${system} = pkgs.nixfmt-rfc-style;
     };
 }
