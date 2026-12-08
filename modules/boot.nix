@@ -51,7 +51,6 @@ in
   };
 
   systemd.services.boot-image-sync = {
-    wantedBy = [ "multi-user.target" ];
     after = [ "local-fs.target" ];
     before = [ "cage-tty1.service" ];
     serviceConfig.Type = "oneshot";
