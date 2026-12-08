@@ -21,31 +21,20 @@
   # shell.  This device's agent is meant to be root-capable.
   systemd.services.hermes-agent.serviceConfig.NoNewPrivileges = lib.mkForce false;
 
-  # Web dashboard, bound to the tailnet address and using the dashboard's
-  # built-in password auth (credentials come from agenix).
+  # Web dashboard, reachable by any address/hostname (LAN, tailnet IP, MagicDNS)
+  # and protected by the dashboard's built-in password auth (agenix secret).
   systemd.services.hermes-dashboard = {
     description = "Hermes web dashboard";
     wantedBy = [ "multi-user.target" ];
-    wants = [ "network-online.target" "tailscaled.service" ];
-    after = [ "network-online.target" "tailscaled.service" "hermes-agent.service" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" "hermes-agent.service" ];
     serviceConfig = {
       User = "hermes";
       Group = "hermes";
       WorkingDirectory = "/var/lib/hermes";
-      Environment = [
-        "HERMES_HOME=/var/lib/hermes/.hermes"
-        "HERMES_DASHBOARD_PUBLIC_URL=http://terry.penguin-chicken.ts.net:9119"
-      ];
+      Environment = [ "HERMES_HOME=/var/lib/hermes/.hermes" ];
       EnvironmentFile = config.age.secrets."hermes-dashboard-env".path;
-      ExecStart = pkgs.writeShellScript "hermes-dashboard-start" ''
-        ip="$(${pkgs.iproute2}/bin/ip -4 -o addr show dev tailscale0 \
-          | ${pkgs.gawk}/bin/awk '{print $4}' \
-          | ${pkgs.coreutils}/bin/cut -d/ -f1 \
-          | ${pkgs.coreutils}/bin/head -n1)"
-        [ -n "$ip" ] || exit 1
-        exec ${config.services.hermes-agent.package}/bin/hermes dashboard \
-          --skip-build --no-open --host "$ip" --port 9119
-      '';
+      ExecStart = "${config.services.hermes-agent.package}/bin/hermes dashboard --skip-build --no-open --host 0.0.0.0 --port 9119";
       Restart = "on-failure";
       RestartSec = 5;
     };
