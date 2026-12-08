@@ -23,22 +23,6 @@ mobile-nixos.kernel-builder {
   patches = [
     ./0002-libbpf-Fix-UAF-in-strset__add_str.patch
     ./0003-xiaomi-vayu-fix-otg.patch
-    # Keep the Type-C data role host-only.  With a powered Ethernet adapter,
-    # plugging its PD input made the port swap power role to sink and briefly
-    # swap data role to device; that deregistered the xHCI host and the
-    # adapter never re-enumerated until it was replugged.
-    ./0006-vayu-typec-data-host.patch
-    # The port is sink-only: it never sources VBUS, so plugging the adapter's
-    # PD input no longer triggers a source->sink transition (and the DWC3 host
-    # teardown that came with it).  The adapter must be externally powered;
-    # with host-only data the phone is a sink DFP and can still be the USB
-    # host for the Ethernet adapter.
-    ./0009-vayu-typec-power-sink.patch
-    # TCPM sets USB_ROLE_NONE for a host-only (DFP) port that is sinking
-    # power.  That tears down the DWC3 host controller on the PD event.
-    # Keep the USB host role in that case; the port can sink power and still
-    # be the data host.
-    ./0007-tcpm-dfp-sink-keep-host.patch
     # The WCN3990 firmware advertises 80+80 MHz and 160 MHz SGI, but the
     # part is 80 MHz only.  Some APs reject the 5 GHz association with
     # status 18 (denied rates) when those capabilities are present.
