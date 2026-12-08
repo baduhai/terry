@@ -39,6 +39,7 @@
           | ${pkgs.gawk}/bin/awk '{print $4}' \
           | ${pkgs.coreutils}/bin/cut -d/ -f1 \
           | ${pkgs.coreutils}/bin/head -n1)"
+        [ -n "$ip" ] || exit 1
         exec ${config.services.hermes-agent.package}/bin/hermes dashboard \
           --skip-build --no-open --host "$ip" --port 9119
       '';
