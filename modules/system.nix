@@ -7,7 +7,7 @@
 
   fonts.packages = [ pkgs.dejavu_fonts ];
 
-  time.timeZone = "UTC";
+  time.timeZone = "America/Bahia";
   i18n.defaultLocale = "en_US.UTF-8";
 
   zramSwap = {
