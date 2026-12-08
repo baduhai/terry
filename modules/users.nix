@@ -15,6 +15,14 @@
 
   security.sudo.wheelNeedsPassword = false;
 
+  # The Hermes agent runs as the `hermes` service user; allow it to escalate.
+  security.sudo.extraRules = [
+    {
+      users = [ "hermes" ];
+      commands = [ { command = "ALL"; options = [ "NOPASSWD" ]; } ];
+    }
+  ];
+
   programs.zsh = {
     enable = true;
     shellAliases = {
@@ -22,6 +30,7 @@
       ls = "${lib.getExe pkgs.eza} --git --icons --group-directories-first";
       la = "ls -hal";
       tree = "ls --tree";
+      hermes = "sudo -u hermes env HERMES_HOME=/var/lib/hermes/.hermes-cli /run/current-system/sw/bin/hermes";
     };
   };
 }
