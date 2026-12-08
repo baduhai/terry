@@ -32,7 +32,10 @@
       User = "hermes";
       Group = "hermes";
       WorkingDirectory = "/var/lib/hermes";
-      Environment = [ "HERMES_HOME=/var/lib/hermes/.hermes" ];
+      Environment = [
+        "HERMES_HOME=/var/lib/hermes/.hermes"
+        "HERMES_DASHBOARD_PUBLIC_URL=http://terry.penguin-chicken.ts.net:9119"
+      ];
       EnvironmentFile = config.age.secrets."hermes-dashboard-env".path;
       ExecStart = pkgs.writeShellScript "hermes-dashboard-start" ''
         ip="$(${pkgs.iproute2}/bin/ip -4 -o addr show dev tailscale0 \
