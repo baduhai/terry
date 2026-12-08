@@ -30,7 +30,7 @@
       ls = "${lib.getExe pkgs.eza} --git --icons --group-directories-first";
       la = "ls -hal";
       tree = "ls --tree";
-      hermes = "sudo -u hermes env HERMES_HOME=/var/lib/hermes/.hermes-cli /run/current-system/sw/bin/hermes";
+      hermes = "sudo -u hermes hermes";
     };
   };
 }

@@ -7,4 +7,5 @@ let
 in
 {
   "secrets/hermes-env.age".publicKeys = all;
+  "secrets/hermes-dashboard-env.age".publicKeys = all;
 }

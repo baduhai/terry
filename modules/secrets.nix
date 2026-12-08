@@ -10,5 +10,10 @@
     file = ../secrets/hermes-env.age;
   };
 
+  age.secrets."hermes-dashboard-env" = {
+    file = ../secrets/hermes-dashboard-env.age;
+    mode = "0400";
+  };
+
   environment.systemPackages = [ pkgs.agenix ];
 }
